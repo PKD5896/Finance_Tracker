@@ -1,0 +1,80 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <span class="brand-mark">FT</span>
+      <h1>Finance Tracker</h1>
+    </div>
+    <h2>Create your account</h2>
+    <p class="auth-sub">Start tracking your money in under a minute.</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <mat-form-field appearance="outline">
+        <mat-label>Full name</mat-label>
+        <input matInput type="text" formControlName="name" autocomplete="name">
+        <mat-icon matSuffix>person</mat-icon>
+        @if (form.controls['name'].touched && form.controls['name'].hasError('required')) {
+          <mat-error>Name is required</mat-error>
+        }
+        @if (form.controls['name'].touched && form.controls['name'].hasError('minlength')) {
+          <mat-error>Name must be at least 2 characters</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <input matInput type="email" formControlName="email" placeholder="you@example.com" autocomplete="email">
+        <mat-icon matSuffix>mail</mat-icon>
+        @if (form.controls['email'].touched && form.controls['email'].hasError('required')) {
+          <mat-error>Email is required</mat-error>
+        }
+        @if (form.controls['email'].touched && form.controls['email'].hasError('email')) {
+          <mat-error>Enter a valid email</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Username</mat-label>
+        <input matInput type="text" formControlName="username" autocomplete="username">
+        <mat-icon matSuffix>alternate_email</mat-icon>
+        <mat-hint>3–32 chars · letters, digits, . _ -</mat-hint>
+        @if (form.controls['username'].touched && form.controls['username'].hasError('required')) {
+          <mat-error>Username is required</mat-error>
+        }
+        @if (form.controls['username'].touched && form.controls['username'].hasError('minlength')) {
+          <mat-error>At least 3 characters</mat-error>
+        }
+        @if (form.controls['username'].touched && form.controls['username'].hasError('pattern')) {
+          <mat-error>Only letters, digits, dot, underscore, hyphen</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Password</mat-label>
+        <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password" autocomplete="new-password">
+        <button mat-icon-button matSuffix type="button" (click)="hidePassword = !hidePassword" [attr.aria-label]="hidePassword ? 'Show password' : 'Hide password'">
+          <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        <mat-hint>Minimum 6 characters</mat-hint>
+        @if (form.controls['password'].touched && form.controls['password'].hasError('required')) {
+          <mat-error>Password is required</mat-error>
+        }
+        @if (form.controls['password'].touched && form.controls['password'].hasError('minlength')) {
+          <mat-error>Password must be at least 6 characters</mat-error>
+        }
+      </mat-form-field>
+
+      <button mat-flat-button color="primary" type="submit" [disabled]="loading">
+        @if (loading) {
+          <mat-spinner diameter="20" strokeWidth="3" style="display:inline-block;margin-right:.5rem;"></mat-spinner>
+          Creating account...
+        } @else {
+          Create Account
+        }
+      </button>
+    </form>
+
+    <p class="auth-footer">
+      Already have an account? <a routerLink="/auth/login">Sign in</a>
+    </p>
+  </div>
+</div>

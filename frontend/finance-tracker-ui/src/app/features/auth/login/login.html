@@ -1,0 +1,49 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <span class="brand-mark">FT</span>
+      <h1>Finance Tracker</h1>
+    </div>
+    <h2>Welcome back</h2>
+    <p class="auth-sub">Sign in with your username or email.</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit(false)">
+      <mat-form-field appearance="outline">
+        <mat-label>Username or email</mat-label>
+        <input matInput type="text" formControlName="usernameOrEmail" placeholder="you or you@example.com" autocomplete="username">
+        <mat-icon matSuffix>person</mat-icon>
+        <mat-hint>Sign in with either credential.</mat-hint>
+        @if (form.controls['usernameOrEmail'].touched && form.controls['usernameOrEmail'].hasError('required')) {
+          <mat-error>Required</mat-error>
+        }
+        @if (form.controls['usernameOrEmail'].touched && form.controls['usernameOrEmail'].hasError('minlength')) {
+          <mat-error>At least 3 characters</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Password</mat-label>
+        <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password" autocomplete="current-password">
+        <button mat-icon-button matSuffix type="button" (click)="hidePassword = !hidePassword" [attr.aria-label]="hidePassword ? 'Show password' : 'Hide password'">
+          <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        @if (form.controls['password'].touched && form.controls['password'].hasError('required')) {
+          <mat-error>Password is required</mat-error>
+        }
+      </mat-form-field>
+
+      <button mat-flat-button color="primary" type="submit" [disabled]="loading">
+        @if (loading) {
+          <mat-spinner diameter="20" strokeWidth="3" style="display:inline-block;margin-right:.5rem;"></mat-spinner>
+          Signing in...
+        } @else {
+          Sign In
+        }
+      </button>
+    </form>
+
+    <p class="auth-footer">
+      Don't have an account? <a routerLink="/auth/register">Create one</a>
+    </p>
+  </div>
+</div>

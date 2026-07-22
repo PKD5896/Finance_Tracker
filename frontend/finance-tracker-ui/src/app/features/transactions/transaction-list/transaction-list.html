@@ -1,0 +1,68 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Transactions</div>
+      <div class="page-subtitle">All your income and expenses in one place.</div>
+    </div>
+    <a mat-flat-button color="primary" routerLink="/transactions/new">
+      <mat-icon>add</mat-icon> Add Transaction
+    </a>
+  </div>
+
+  @if (loading) {
+    <div class="surface" style="text-align:center;padding:3rem;">
+      <mat-spinner diameter="32" style="margin:0 auto;"></mat-spinner>
+    </div>
+  } @else if (result && result.items.length > 0) {
+    <div class="data-table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Date</th><th>Category</th><th>Type</th><th>Amount</th><th>Notes</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (tx of result.items; track tx.id) {
+            <tr>
+              <td>{{ tx.date | date:'mediumDate' }}</td>
+              <td>
+                <span class="category-dot" [style.background]="tx.category.color"></span>{{ tx.category.name }}
+              </td>
+              <td>
+                <span class="type-pill" [class.income]="tx.type === 1" [class.expense]="tx.type === 2">
+                  {{ tx.type === 1 ? 'Income' : 'Expense' }}
+                </span>
+              </td>
+              <td [class.amount-income]="tx.type === 1" [class.amount-expense]="tx.type === 2">
+                {{ tx.type === 1 ? '+' : '−' }}{{ tx.amount | money }}
+              </td>
+              <td class="text-muted">{{ tx.notes || '—' }}</td>
+              <td style="text-align:right;">
+                <button mat-icon-button color="warn" (click)="delete(tx.id)" aria-label="Delete">
+                  <mat-icon>delete_outline</mat-icon>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination">
+      <button mat-stroked-button (click)="prevPage()" [disabled]="page === 1">
+        <mat-icon>chevron_left</mat-icon> Previous
+      </button>
+      <span>Page {{ page }} of {{ result.totalPages }}</span>
+      <button mat-stroked-button (click)="nextPage()" [disabled]="page >= result.totalPages">
+        Next <mat-icon>chevron_right</mat-icon>
+      </button>
+    </div>
+  } @else {
+    <div class="surface empty-state">
+      <mat-icon>receipt_long</mat-icon>
+      <p>No transactions yet. Add your first one to get started.</p>
+      <a mat-flat-button color="primary" routerLink="/transactions/new">
+        <mat-icon>add</mat-icon> Add Transaction
+      </a>
+    </div>
+  }
+</div>

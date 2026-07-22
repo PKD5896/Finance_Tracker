@@ -1,0 +1,97 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Dashboard</div>
+      <div class="page-subtitle">Your financial overview at a glance.</div>
+    </div>
+    <a mat-flat-button color="primary" routerLink="/transactions/new">
+      <mat-icon>add</mat-icon> Add Transaction
+    </a>
+  </div>
+
+  @if (loading) {
+    <div class="surface" style="text-align:center;padding:3rem;">
+      <mat-spinner diameter="36" style="margin:0 auto;"></mat-spinner>
+      <p class="text-muted" style="margin-top:1rem;">Loading your dashboard...</p>
+    </div>
+  } @else if (summary) {
+    @if (isEmpty) {
+      <div class="surface empty-state">
+        <mat-icon>auto_graph</mat-icon>
+        <p style="font-size:1.05rem;font-weight:600;color:var(--text);margin-bottom:.35rem;">Welcome! Let's set up your finances.</p>
+        <p>Start by recording an income (your salary or earnings) and your first expense. Once you have a few transactions, charts and forecasts will appear here.</p>
+        <div class="empty-actions">
+          <a mat-flat-button color="primary" routerLink="/transactions/new">
+            <mat-icon>add</mat-icon> Add your first transaction
+          </a>
+          <a mat-stroked-button routerLink="/budgets">
+            <mat-icon>savings</mat-icon> Set a budget
+          </a>
+        </div>
+      </div>
+    } @else {
+      <div class="summary-cards">
+        <div class="stat-card">
+          <div class="stat-icon income"><mat-icon>arrow_downward</mat-icon></div>
+          <div class="stat-body"><h3>Income</h3><p class="success">{{ summary.totalIncome | money }}</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon expense"><mat-icon>arrow_upward</mat-icon></div>
+          <div class="stat-body"><h3>Expenses</h3><p class="danger">{{ summary.totalExpenses | money }}</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" [class.savings]="summary.netSavings >= 0" [class.negative]="summary.netSavings < 0">
+            <mat-icon>{{ summary.netSavings >= 0 ? 'savings' : 'warning' }}</mat-icon>
+          </div>
+          <div class="stat-body">
+            <h3>Net Savings</h3>
+            <p [class.danger]="summary.netSavings < 0">{{ summary.netSavings | money }}</p>
+          </div>
+        </div>
+      </div>
+
+      @if (summary.budgetAlerts.length > 0) {
+        <div class="surface alerts-card">
+          <h3><mat-icon>warning</mat-icon> Budget Alerts</h3>
+          @for (alert of summary.budgetAlerts; track alert.budget.id) {
+            <div class="alert" [class.over]="alert.isOverBudget">
+              <span class="category-dot" [style.background]="alert.budget.category.color"></span>
+              <strong>{{ alert.budget.category.name }}</strong>
+              <span>{{ alert.amountSpent | money }} / {{ alert.budget.limitAmount | money }}</span>
+              <span class="alert-pct">{{ alert.percentageUsed | number:'1.0-0' }}%</span>
+            </div>
+          }
+        </div>
+      }
+
+      <div class="charts">
+        <div class="chart-box">
+          <h3>Monthly Trends</h3>
+          @if (summary.monthlyTrends.length > 0) {
+            <canvas baseChart [data]="lineChartData" [options]="lineChartOptions" type="line"></canvas>
+          } @else {
+            <div class="empty-state" style="padding:2rem 1rem;">
+              <p>Add a few transactions across different months to see trends.</p>
+            </div>
+          }
+        </div>
+        <div class="chart-box">
+          <h3>Top Expenses</h3>
+          @if (summary.topExpenseCategories.length > 0) {
+            <canvas baseChart [data]="pieChartData" [options]="pieChartOptions" type="doughnut"></canvas>
+          } @else {
+            <div class="empty-state" style="padding:2rem 1rem;">
+              <p>Your expense breakdown will appear here.</p>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="quick-links">
+        <a routerLink="/transactions"><mat-icon>receipt_long</mat-icon> All transactions</a>
+        <a routerLink="/budgets"><mat-icon>savings</mat-icon> Manage budgets</a>
+        <a routerLink="/forecast"><mat-icon>trending_up</mat-icon> View forecast</a>
+      </div>
+    }
+  }
+</div>

@@ -1,0 +1,43 @@
+@if (showShell()) {
+  <aside class="sidebar">
+    <div class="nav-brand">
+      <span class="brand-mark">FT</span>
+      <span class="brand-name">Finance Tracker</span>
+    </div>
+    <nav>
+      <a routerLink="/dashboard" routerLinkActive="active"><mat-icon>dashboard</mat-icon> Dashboard</a>
+      <a routerLink="/transactions" routerLinkActive="active"><mat-icon>receipt_long</mat-icon> Transactions</a>
+      <a routerLink="/budgets" routerLinkActive="active"><mat-icon>savings</mat-icon> Budgets</a>
+      <a routerLink="/forecast" routerLinkActive="active"><mat-icon>trending_up</mat-icon> Forecast</a>
+      <a routerLink="/settings" routerLinkActive="active"><mat-icon>settings</mat-icon> Settings</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar">{{ initials() }}</div>
+        <div class="user-meta">
+          <strong>{{ user()?.name }}</strong>
+          <small>{{ user()?.email }}</small>
+        </div>
+      </div>
+      <button (click)="auth.logout()" class="logout-btn">
+        <mat-icon>logout</mat-icon> Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <div class="app-body">
+    <header class="topbar">
+      <div class="topbar-spacer"></div>
+      <div class="topbar-actions">
+        <button mat-icon-button (click)="theme.toggle()" [matTooltip]="theme.mode() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'" aria-label="Toggle theme">
+          <mat-icon>{{ theme.mode() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+        </button>
+      </div>
+    </header>
+    <main class="main-content">
+      <router-outlet />
+    </main>
+  </div>
+} @else {
+  <router-outlet />
+}

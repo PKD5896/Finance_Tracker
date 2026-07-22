@@ -1,0 +1,98 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Add Transaction</div>
+      <div class="page-subtitle">Record money coming in (income) or going out (expense).</div>
+    </div>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="form-card">
+
+    <div class="form-intro">
+      <mat-icon>info</mat-icon>
+      <div class="intro-body">
+        @if (selectedType() === TransactionType.Income) {
+          <strong>Adding income</strong>
+          <span>Use this for salary, freelance payments, investment returns, or any money you receive. It will increase your net savings.</span>
+        } @else {
+          <strong>Adding an expense</strong>
+          <span>Use this for anything you spend money on — groceries, rent, transport, shopping. It will count against your budgets and reduce net savings.</span>
+        }
+      </div>
+    </div>
+
+    <div class="type-toggle" role="tablist" aria-label="Transaction type">
+      <button type="button"
+              role="tab"
+              class="toggle-option expense"
+              [class.active]="selectedType() === TransactionType.Expense"
+              (click)="setType(TransactionType.Expense)"
+              [attr.aria-selected]="selectedType() === TransactionType.Expense">
+        <mat-icon>arrow_upward</mat-icon>
+        <span>Expense</span>
+        <span class="toggle-meta">Money out</span>
+      </button>
+      <button type="button"
+              role="tab"
+              class="toggle-option income"
+              [class.active]="selectedType() === TransactionType.Income"
+              (click)="setType(TransactionType.Income)"
+              [attr.aria-selected]="selectedType() === TransactionType.Income">
+        <mat-icon>arrow_downward</mat-icon>
+        <span>Income</span>
+        <span class="toggle-meta">Money in</span>
+      </button>
+    </div>
+
+    <div class="form-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Category</mat-label>
+        <mat-select formControlName="categoryId">
+          @for (c of filteredCategories(); track c.id) {
+            <mat-option [value]="c.id">
+              <span class="category-dot" [style.background]="c.color"></span>{{ c.name }}
+            </mat-option>
+          }
+        </mat-select>
+        <mat-hint>
+          {{ selectedType() === TransactionType.Income ? 'e.g. Salary, Freelance' : 'e.g. Food, Transport, Rent' }}
+        </mat-hint>
+        @if (form.controls['categoryId'].touched && form.controls['categoryId'].hasError('required')) {
+          <mat-error>Pick a category</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Amount</mat-label>
+        <span matTextPrefix>₹&nbsp;</span>
+        <input matInput type="number" formControlName="amount" step="0.01" placeholder="0.00">
+        @if (form.controls['amount'].touched && form.controls['amount'].hasError('required')) {
+          <mat-error>Amount is required</mat-error>
+        }
+        @if (form.controls['amount'].touched && form.controls['amount'].hasError('min')) {
+          <mat-error>Must be greater than 0</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Date</mat-label>
+      <input matInput [matDatepicker]="picker" formControlName="date">
+      <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-datepicker #picker></mat-datepicker>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Notes</mat-label>
+      <input matInput type="text" formControlName="notes" placeholder="Optional — e.g. 'October salary' or 'Dinner with friends'">
+    </mat-form-field>
+
+    <div class="form-actions">
+      <button mat-flat-button color="primary" type="submit" [disabled]="loading">
+        <mat-icon>save</mat-icon>
+        {{ loading ? 'Saving...' : (selectedType() === TransactionType.Income ? 'Save Income' : 'Save Expense') }}
+      </button>
+      <a mat-stroked-button routerLink="/transactions">Cancel</a>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,81 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Budgets</div>
+      <div class="page-subtitle">Set monthly limits and track your progress.</div>
+    </div>
+    <button mat-flat-button color="primary" (click)="showForm = !showForm">
+      <mat-icon>{{ showForm ? 'close' : 'add' }}</mat-icon>
+      {{ showForm ? 'Cancel' : 'New Budget' }}
+    </button>
+  </div>
+
+  @if (showForm) {
+    <form [formGroup]="form" (ngSubmit)="submit()" class="form-card">
+      <div class="form-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Category</mat-label>
+          <mat-select formControlName="categoryId">
+            @for (c of categories; track c.id) {
+              <mat-option [value]="c.id">
+                <span class="category-dot" [style.background]="c.color"></span>{{ c.name }}
+              </mat-option>
+            }
+          </mat-select>
+          @if (form.controls['categoryId'].touched && form.controls['categoryId'].hasError('required')) {
+            <mat-error>Pick a category</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Monthly Limit</mat-label>
+          <span matTextPrefix>₹&nbsp;</span>
+          <input matInput type="number" formControlName="limitAmount" step="1" placeholder="0">
+          @if (form.controls['limitAmount'].touched && form.controls['limitAmount'].hasError('required')) {
+            <mat-error>Limit is required</mat-error>
+          }
+          @if (form.controls['limitAmount'].touched && form.controls['limitAmount'].hasError('min')) {
+            <mat-error>Must be at least ₹1</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="form-actions">
+        <button mat-flat-button color="primary" type="submit">
+          <mat-icon>save</mat-icon> Save Budget
+        </button>
+      </div>
+    </form>
+  }
+
+  @if (statuses.length > 0) {
+    <div class="budget-list">
+      @for (s of statuses; track s.budget.id) {
+        <div class="budget-card" [class.over-budget]="s.isOverBudget">
+          <div class="budget-header">
+            <span class="category-dot" [style.background]="s.budget.category.color"></span>
+            <strong>{{ s.budget.category.name }}</strong>
+            <button mat-icon-button (click)="delete(s.budget.id)" aria-label="Delete budget">
+              <mat-icon>delete_outline</mat-icon>
+            </button>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill"
+                 [class.warn]="progressClass(s.percentageUsed) === 'warn'"
+                 [class.over]="progressClass(s.percentageUsed) === 'over'"
+                 [style.width.%]="s.percentageUsed > 100 ? 100 : s.percentageUsed"></div>
+          </div>
+          <div class="budget-stats">
+            <span>{{ s.amountSpent | money }} / {{ s.budget.limitAmount | money }}</span>
+            <span class="pct" [class.danger]="s.isOverBudget">{{ s.percentageUsed | number:'1.0-0' }}%</span>
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="surface empty-state">
+      <mat-icon>savings</mat-icon>
+      <p>No budgets yet. Create one to start tracking your spending limits.</p>
+    </div>
+  }
+</div>

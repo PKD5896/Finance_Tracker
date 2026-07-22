@@ -1,0 +1,50 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Settings</div>
+      <div class="page-subtitle">Manage your account and preferences.</div>
+    </div>
+  </div>
+
+  <section class="settings-section">
+    <h3 class="section-title">Profile</h3>
+    <div class="surface profile-card">
+      <div class="profile-avatar">{{ initials() }}</div>
+      <div class="profile-info">
+        <strong>{{ auth.currentUser()?.name }}</strong>
+        <span>{{ auth.currentUser()?.email }}</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="settings-section">
+    <h3 class="section-title">Appearance</h3>
+    <div class="surface setting-row">
+      <div>
+        <strong>Theme</strong>
+        <p class="setting-desc">Switch between light and dark mode. Your choice is remembered on this device.</p>
+      </div>
+      <button mat-stroked-button (click)="theme.toggle()">
+        <mat-icon>{{ theme.mode() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+        Use {{ theme.mode() === 'dark' ? 'light' : 'dark' }} mode
+      </button>
+    </div>
+  </section>
+
+  <section class="settings-section">
+    <h3 class="section-title danger">Danger zone</h3>
+    <div class="surface danger-zone setting-row">
+      <div>
+        <strong>Delete account</strong>
+        <p class="setting-desc">
+          Permanently remove your account and all data — transactions, budgets, categories, and login history.
+          This cannot be undone.
+        </p>
+      </div>
+      <button mat-flat-button color="warn" (click)="openDeleteDialog()">
+        <mat-icon>delete_forever</mat-icon>
+        Delete account
+      </button>
+    </div>
+  </section>
+</div>

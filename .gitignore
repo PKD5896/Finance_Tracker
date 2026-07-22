@@ -1,0 +1,64 @@
+# ---------- .NET / Visual Studio ----------
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+[Ll]og/
+[Ll]ogs/
+*.user
+*.suo
+*.userprefs
+*.userosscache
+*.sln.docstates
+.vs/
+.vscode/
+*.rsuser
+*.dbmdl
+*.dbproj.schemaview
+*.jfm
+*.pfx
+*.pubxml.user
+
+# NuGet
+*.nupkg
+*.snupkg
+**/packages/*
+!**/packages/build/
+*.nuget.props
+*.nuget.targets
+
+# ---------- Node / Angular ----------
+node_modules/
+dist/
+tmp/
+out-tsc/
+.angular/
+.nx/cache
+.env
+.env.*
+!.env.example
+
+.angular/cache/
+
+coverage/
+.nyc_output/
+*.lcov
+
+# ---------- Editors / OS ----------
+.idea/
+.rider/
+*.iml
+*.swp
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+._*
+
+# ---------- Local secrets (never commit) ----------
+backend/FinanceTracker.API/appsettings.Development.json
+backend/FinanceTracker.API/appsettings.Local.json
+backend/FinanceTracker.API/appsettings.Production.json
+**/secrets.json
+*.pem
+*.key

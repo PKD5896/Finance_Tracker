@@ -1,0 +1,211 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Forecast</div>
+      <div class="page-subtitle">
+        @if (forecast()) {
+          Diagnostic projection for {{ monthLabel(forecast()!.forMonth, forecast()!.forYear) }}
+          · {{ forecast()!.meta.historyMonthsAvailable }} month{{ forecast()!.meta.historyMonthsAvailable === 1 ? '' : 's' }} of history
+          · model accuracy {{ forecast()!.meta.overallAccuracy | number:'1.0-0' }}%
+        } @else {
+          Predictions based on your spending history.
+        }
+      </div>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="surface" style="text-align:center;padding:3rem;">
+      <mat-spinner diameter="36" style="margin:0 auto;"></mat-spinner>
+      <p class="text-muted" style="margin-top:1rem;">Analyzing your spending patterns...</p>
+    </div>
+  } @else if (forecast()) {
+    @if (forecast()!.meta.historyMonthsAvailable < 2) {
+      <div class="surface empty-state">
+        <mat-icon>insights</mat-icon>
+        <p>Forecasts need at least 2 months of history. Keep adding transactions and check back soon.</p>
+        <a mat-flat-button color="primary" routerLink="/transactions/new">
+          <mat-icon>add</mat-icon> Add a transaction
+        </a>
+      </div>
+    } @else {
+
+      <!-- Hero: top-line projections -->
+      <div class="summary-cards">
+        <div class="stat-card forecast-stat">
+          <div class="stat-icon income"><mat-icon>arrow_downward</mat-icon></div>
+          <div class="stat-body">
+            <h3>Projected income</h3>
+            <p class="success">{{ forecast()!.income.predicted | money }}</p>
+            <small class="band">
+              range {{ forecast()!.income.confidenceLow | money }} – {{ forecast()!.income.confidenceHigh | money }}
+            </small>
+            <small class="delta" [class.up]="forecast()!.income.changePercent > 0" [class.down]="forecast()!.income.changePercent < 0">
+              {{ forecast()!.income.changePercent > 0 ? '▲' : forecast()!.income.changePercent < 0 ? '▼' : '·' }}
+              {{ forecast()!.income.changePercent | number:'1.0-1' }}% vs last month
+            </small>
+          </div>
+        </div>
+
+        <div class="stat-card forecast-stat">
+          <div class="stat-icon expense"><mat-icon>arrow_upward</mat-icon></div>
+          <div class="stat-body">
+            <h3>Projected expenses</h3>
+            <p class="danger">{{ forecast()!.expenses.predicted | money }}</p>
+            <small class="band">
+              range {{ forecast()!.expenses.confidenceLow | money }} – {{ forecast()!.expenses.confidenceHigh | money }}
+            </small>
+            <small class="delta" [class.up]="forecast()!.expenses.changePercent > 0" [class.down]="forecast()!.expenses.changePercent < 0">
+              {{ forecast()!.expenses.changePercent > 0 ? '▲' : forecast()!.expenses.changePercent < 0 ? '▼' : '·' }}
+              {{ forecast()!.expenses.changePercent | number:'1.0-1' }}% vs last month
+            </small>
+          </div>
+        </div>
+
+        <div class="stat-card forecast-stat">
+          <div class="stat-icon" [class.savings]="forecast()!.netSavings.predicted >= 0" [class.negative]="forecast()!.netSavings.predicted < 0">
+            <mat-icon>{{ forecast()!.netSavings.predicted >= 0 ? 'savings' : 'warning' }}</mat-icon>
+          </div>
+          <div class="stat-body">
+            <h3>Projected net savings</h3>
+            <p [class.success]="forecast()!.netSavings.predicted >= 0" [class.danger]="forecast()!.netSavings.predicted < 0">
+              {{ forecast()!.netSavings.predicted | money }}
+            </p>
+            <small class="band">
+              range {{ forecast()!.netSavings.confidenceLow | money }} – {{ forecast()!.netSavings.confidenceHigh | money }}
+            </small>
+            <small class="delta">3-month avg {{ forecast()!.netSavings.avgLast3Months | money }}</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Insights panel -->
+      @if (forecast()!.insights.length > 0) {
+        <div class="surface insights-panel">
+          <h3 class="section-heading">
+            <mat-icon>auto_awesome</mat-icon> Insights
+          </h3>
+          <div class="insight-list">
+            @for (i of forecast()!.insights; track i.title) {
+              <div class="insight" [attr.data-severity]="i.severity">
+                <mat-icon class="insight-icon">{{ i.icon }}</mat-icon>
+                <div>
+                  <strong>{{ i.title }}</strong>
+                  <p>{{ i.detail }}</p>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Budget risk -->
+      @if (forecast()!.budgetRisks.length > 0) {
+        <div class="surface budget-risk-panel">
+          <h3 class="section-heading">
+            <mat-icon>policy</mat-icon> Budget outlook for next month
+          </h3>
+          <div class="budget-risk-list">
+            @for (r of forecast()!.budgetRisks; track r.budgetId) {
+              <div class="budget-risk-row" [class.over]="r.likelyToOverrun">
+                <span class="category-dot" [style.background]="r.color"></span>
+                <strong class="risk-name">{{ r.categoryName }}</strong>
+                <span class="risk-meta">predicted {{ r.predictedSpend | money }} / limit {{ r.budgetLimit | money }}</span>
+                <div class="risk-bar">
+                  <div class="risk-fill"
+                       [class.warn]="r.predictedUsagePercent >= 80 && r.predictedUsagePercent < 100"
+                       [class.over]="r.likelyToOverrun"
+                       [style.width.%]="r.predictedUsagePercent > 100 ? 100 : r.predictedUsagePercent"></div>
+                </div>
+                <span class="risk-pct" [class.danger]="r.likelyToOverrun">{{ r.predictedUsagePercent | number:'1.0-0' }}%</span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Backtest accuracy chart -->
+      @if (forecast()!.backtest.length > 0) {
+        <div class="chart-box backtest-chart">
+          <h3 class="section-heading">
+            <mat-icon>analytics</mat-icon> How the model performed
+            <small class="text-muted" matTooltip="Solid lines are what actually happened. Dashed lines are what the model would have predicted using only data from prior months.">Predicted vs actual</small>
+          </h3>
+          <div style="height:300px;">
+            <canvas baseChart [data]="backtestChartData()" [options]="backtestChartOptions" type="line"></canvas>
+          </div>
+        </div>
+      }
+
+      <!-- Per-category table with drill-down -->
+      <div class="surface category-forecast-panel">
+        <h3 class="section-heading">
+          <mat-icon>category</mat-icon> Category-level forecast
+        </h3>
+
+        @if (forecast()!.categories.length > 0) {
+          <div class="cat-table">
+            @for (c of forecast()!.categories; track c.categoryId) {
+              <div class="cat-row" [class.expanded]="expandedCategoryId() === c.categoryId" (click)="toggleCategory(c.categoryId)">
+                <div class="cat-main">
+                  <span class="category-dot" [style.background]="c.color"></span>
+                  <span class="cat-name">{{ c.categoryName }}</span>
+                  <span class="cat-trend" [attr.data-trend]="c.trend">
+                    <mat-icon>{{ trendIcon(c.trend) }}</mat-icon> {{ c.trend }}
+                  </span>
+                  <span class="cat-confidence" [attr.data-confidence]="c.confidence" [matTooltip]="'Confidence: ' + c.confidence">
+                    {{ c.confidence }} confidence
+                  </span>
+                  <span class="cat-predicted">{{ c.predicted | money }}</span>
+                  <mat-icon class="chev">{{ expandedCategoryId() === c.categoryId ? 'expand_less' : 'expand_more' }}</mat-icon>
+                </div>
+
+                @if (expandedCategoryId() === c.categoryId) {
+                  <div class="cat-drill" (click)="$event.stopPropagation()">
+                    <div class="drill-meta">
+                      <div>
+                        <small>Confidence range</small>
+                        <strong>{{ c.confidenceLow | money }} – {{ c.confidenceHigh | money }}</strong>
+                      </div>
+                      <div>
+                        <small>Last month</small>
+                        <strong>{{ c.actualLastMonth | money }}</strong>
+                      </div>
+                      <div>
+                        <small>3-month avg</small>
+                        <strong>{{ c.avgLast3Months | money }}</strong>
+                      </div>
+                      <div>
+                        <small>Accuracy (MAPE)</small>
+                        <strong>{{ c.mape | number:'1.1-1' }}%</strong>
+                      </div>
+                    </div>
+                    <div class="sparkline">
+                      <canvas baseChart [data]="sparklineData(c)" [options]="sparklineOptions" type="line"></canvas>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-state" style="padding:1.5rem;">
+            <p>No categories with enough history yet.</p>
+          </div>
+        }
+      </div>
+
+      <div class="model-meta">
+        <mat-icon>science</mat-icon>
+        Model: <code>{{ forecast()!.meta.modelVersion }}</code>
+        · Trained on {{ forecast()!.meta.historyMonthsAvailable }} months of your data
+        · Mean per-category accuracy: {{ forecast()!.meta.overallAccuracy | number:'1.0-0' }}%
+      </div>
+    }
+  } @else {
+    <div class="surface empty-state">
+      <mat-icon>trending_up</mat-icon>
+      <p>Not enough data yet. Add a few months of transactions to see forecasts.</p>
+    </div>
+  }
+</div>
